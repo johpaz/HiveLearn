@@ -47,3 +47,34 @@ jobs:
             find . -name '.master.key' -not -path './node_modules/*'
             exit 1
           fi
+
+  desktop:
+    name: HiveLearn Desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bibliotecas de Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libdbus-1-dev libxkbcommon-dev libwayland-dev
+      - run: rustup component add rustfmt
+      - run: cargo fmt --all --check
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked
+      - run: cargo run --release --locked -- --play-check --wrong-level 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hivelearn-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            target/release/hivelearn-desktop
+            target/release/hivelearn-desktop.exe
+            assets/models/CREDITS.md

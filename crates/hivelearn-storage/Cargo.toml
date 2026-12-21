@@ -1,0 +1,15 @@
+[package]
+name = "hivelearn-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hivedb-core.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+tempfile.workspace = true
+argon2 = "0.5"
+ring.workspace = true
+calamine = "0.26"
+hivedb-embed = { version = "0.7.3", optional = true }

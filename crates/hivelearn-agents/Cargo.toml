@@ -1,0 +1,23 @@
+[package]
+name = "hivelearn-agents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hivelearn-inference.workspace=true
+hivelearn-models.workspace=true
+hivelearn-education.workspace = true
+hive-agent-core.workspace = true
+tokio.workspace = true
+ring.workspace = true
+hex.workspace = true
+sha2.workspace = true
+keyring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hivedb-core.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+dbus-secret-service.workspace = true

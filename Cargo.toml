@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = ["apps/hivelearn-desktop", "crates/*"]
+default-members = ["apps/hivelearn-desktop"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+hivelearn-core = { path = "crates/hivelearn-core" }
+hivelearn-storage = { path = "crates/hivelearn-storage" }
+hivelearn-education = { path = "crates/hivelearn-education" }
+hivelearn-agents = { path = "crates/hivelearn-agents" }
+hivelearn-render = { path = "crates/hivelearn-render" }
+hivelearn-game = { path = "crates/hivelearn-game" }
+hivelearn-ui = { path = "crates/hivelearn-ui" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "5fd9bfa2ec89e6325d6435d95066336d93369d69" }
+hive-agent-core = "0.1.2"
+tokio = { version = "1", features = ["rt-multi-thread"] }
+hivedb-core = "0.7.3"
+ring = "0.17"
+hex = "0.4"
+sha2 = "0.10"
+keyring = { version = "3", default-features = false, features = ["sync-secret-service", "crypto-rust", "apple-native", "windows-native"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde = { version = "1", features = ["derive"] }
+wgpu = { version = "~30.0.1", default-features = false }
+bytemuck = { version = "1.25", features = ["derive"] }
+gltf = { version = "1", default-features = false, features = ["utils", "names"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+pollster = "0.4"
+dbus-secret-service = { version = "4", features = ["crypto-rust"] }
+naga = { version = "~30.0.1", features = ["wgsl-in"] }
+rodio = { version = "0.21.1", default-features = false, features = ["playback"] }
+tempfile = "3"
+hivelearn-models = { path = "crates/hivelearn-models" }
+hivelearn-inference = { path = "crates/hivelearn-inference" }
+hivelearn-research = { path = "crates/hivelearn-research" }

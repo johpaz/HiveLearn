@@ -1,0 +1,25 @@
+[package]
+name = "hivelearn-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hivelearn-research.workspace=true
+hivelearn-inference.workspace=true
+hivelearn-models.workspace=true
+hivelearn-storage.workspace = true
+hivelearn-core.workspace = true
+hivelearn-agents.workspace = true
+hivelearn-game.workspace = true
+hivelearn-render.workspace = true
+hivelearn-ui.workspace = true
+hivelearn-education.workspace = true
+rune.workspace = true
+wgpu.workspace = true
+image.workspace = true
+pollster.workspace = true
+serde_json.workspace = true
+
+[features]
+embeddings = ["hivelearn-storage/hivedb-embed"]

@@ -1,0 +1,17 @@
+[package]
+name = "hivelearn-research"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+hivedb-core.workspace=true
+hivelearn-education.workspace=true
+pdf-extract="0.7.12"
+lopdf="0.34"
+sha2.workspace=true
+hex.workspace=true
+tempfile.workspace=true
+hivelearn-storage.workspace=true

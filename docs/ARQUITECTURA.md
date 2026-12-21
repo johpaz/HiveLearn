@@ -66,3 +66,9 @@ La constitución es una guarda de prompt, no una garantía: las garantías duras
 
 ## Motores de agentes
 `legacy` (loop propio, predeterminado) y `sdk` (`@johpaz/hive-sdk`, `HIVELEARN_AGENT_ENGINE=sdk`). Contrato idéntico (`agent/runner.contract.test.ts`); ambos verificados con modelo real.
+
+## Escritorio Rust
+
+El workspace Cargo contiene el ejecutable y siete bibliotecas. Rune entrega los trabajos de interfaz a hilos de Rust. El motor educativo se comunica con los agentes mediante el contrato `Llm`. HiveDB guarda el progreso y los perfiles locales. El renderizador wgpu carga los GLB incrustados en el binario y Rodio sintetiza la música y los efectos.
+
+El modo personal y el institucional usan carpetas distintas. La institución guarda las cuentas y los informes en una base común, con una base independiente por alumno. El administrador elige los modelos, cada docente gestiona su grupo y el estudiante ve los temas asignados y sus evaluaciones. El portal TypeScript conserva los flujos pendientes de migrar. Consulta la [guía de escritorio](../apps/hivelearn-desktop/README.md).

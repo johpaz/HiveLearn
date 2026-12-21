@@ -1,11 +1,17 @@
 # HiveLearn IA
 
+## Escritorio nativo
+
+Desde la raíz ejecuta `cargo run --release --locked`. La ventana permite elegir el espacio personal o la institución local. El escritorio usa Rust, Rune, wgpu, Rodio, Hive SDK y HiveDB. La [guía de escritorio](apps/hivelearn-desktop/README.md) detalla requisitos, datos y diferencias con el portal.
+
+## Portal web anterior
+
 Plataforma institucional de formación en inteligencia artificial. La interfaz es un panel de trabajo interactivo, no un juego: grafo Three.js/WebGL, diagnóstico formativo, práctica A2UI y revisión docente.
 
 ## Requisitos y arranque
 
 - Bun **1.4.4**; HiveDB **0.7.0** y `@johpaz/hive-sdk` **0.7.3** instalados por el workspace (el SDK ya no incluye DAG ni enjambre por roles; HiveLearn tampoco usa ninguno).
-- Este repositorio contiene el núcleo (`packages/core`), el CLI (`packages/cli`) y la UI web (`packages/hivelearn-ui`: React 19, Vite 8 y Three.js). El escritorio vive fuera del workspace y consume el gateway por HTTP/WebSocket.
+- Este repositorio contiene el núcleo (`packages/core`), el CLI (`packages/cli`) y la UI web (`packages/hivelearn-ui`: React 19, Vite 8 y Three.js). El escritorio se compila por separado con Cargo y funciona sin este gateway.
 
 ```bash
 bun install

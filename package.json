@@ -25,6 +25,7 @@
     "build:core": "bun build packages/core/src/index.ts --outdir dist/core --target bun --external @johpaz/hive-db && bun build packages/core/src/gateway/index.ts --bundle --outfile dist/server.js --target bun --external @johpaz/hive-db",
     "build:ui": "bun run --cwd packages/hivelearn-ui build",
     "build:cli": "bun run --cwd packages/cli build",
+    "desktop": "cargo run --release --manifest-path apps/hivelearn-desktop/Cargo.toml",
     "start": "bun run --cwd packages/cli src/index.ts start",
     "test": "bun test",
     "test:e2e": "bun run build:ui && RUN_WEBVIEW_TESTS=1 bun test tests/e2e",

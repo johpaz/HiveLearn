@@ -1,0 +1,9 @@
+[package]
+name = "hivelearn-game"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hivelearn-core.workspace = true
+hivelearn-render.workspace = true
