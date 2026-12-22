@@ -11,7 +11,7 @@ use super::scenery::{self, Prop, APRON};
 use crate::program::{LevelKind, LevelStatus};
 use crate::render::camera::{look_at, mul, perspective, project, Camera, Mat4, Vec3};
 use crate::render::models::{Model, ModelId, Models};
-use crate::render::scene::{lin, Draw, Material, SceneFrame, Shape};
+use crate::render::scene::{lin, Actor, Clip, Draw, Material, SceneFrame, Shape};
 use crate::render::xform::{align_y, chain, rot_x, rot_y, rot_z, scale, translate};
 
 const HOVER: f32 = 1.25;
@@ -727,19 +727,17 @@ impl GameWorld {
         emissive: ([f32; 3], f32),
         tint: [f32; 3],
     ) {
-        if let Some(shape) = m.opaque {
-            out.push(
-                Draw::new(shape, Material::Solid, xf, rgba(tint, 1.0))
-                    .emissive(emissive.0, emissive.1)
-                    .surface(0.1, 0.75),
-            );
-        }
-        if let Some((shape, opacity)) = m.alpha {
-            out.push(
-                Draw::new(shape, Material::SolidAlpha, xf, rgba(tint, opacity))
-                    .emissive([0.6, 0.8, 1.0], 0.25)
-                    .surface(0.0, 0.4),
-            );
+        m.draw(out, xf, emissive, tint);
+    }
+
+    /// Clip de la abeja del alumno: aletea siempre que se desplaza, y más rápido al acelerar.
+    fn bee_clip(&self) -> Clip {
+        if self.mover.speed() < 0.3 {
+            Clip::Idle
+        } else if self.keys.sprint && self.keys.any() {
+            Clip::FlyFast
+        } else {
+            Clip::Fly
         }
     }
 
@@ -750,9 +748,12 @@ impl GameWorld {
         let flat = rot_x(-FRAC_PI_2);
         let hex = rot_y(FRAC_PI_2);
         let steel = lin(0x141c2b);
-        let mut frame = SceneFrame::default();
+        let mut frame = SceneFrame {
+            still,
+            ..Default::default()
+        };
         let Some(world) = &self.world else {
-            self.showcase(&mut out, models);
+            self.showcase(&mut out, &mut frame.actors, models);
             self.sky(&mut out, self.camera.target);
             frame.key_light = ([1.5, 5.5, 3.5], lin(0xffd9a0), 34.0);
             frame.fill_light = Some(([-3.0, 2.0, -2.0], lin(0x22d3ee), 12.0));
@@ -941,7 +942,7 @@ impl GameWorld {
                 ));
             }
             if a.cell.kind == CellKind::Gate {
-                self.gate(&mut out, models, a, h, world);
+                self.gate(&mut out, &mut frame.actors, models, a, h, world);
             } else if a.cell.visual == Visual::Mastered {
                 // Gota de miel flotando sobre la celda lograda.
                 let bob = if still {
@@ -1131,18 +1132,18 @@ impl GameWorld {
         match models.get(ModelId::Honeybee) {
             Some(m) => {
                 let s = m.scale_for_height(1.1);
-                self.model(
-                    &mut out,
-                    m,
-                    chain(&[
+                frame.actors.push(Actor {
+                    model: ModelId::Honeybee,
+                    xf: chain(&[
                         translate([bee[0], bee[1] - 0.5, bee[2]]),
                         tilt,
                         rot_y(self.heading),
                         scale([s, s, s]),
                     ]),
-                    (lin(0xffc933), 0.12),
-                    lin(AVATAR_COLORS[self.avatar.1].1),
-                );
+                    tint: lin(AVATAR_COLORS[self.avatar.1].1),
+                    emissive: (lin(0xffc933), 0.12),
+                    clip: self.bee_clip(),
+                });
             }
             None => out.push(
                 Draw::new(
@@ -1223,7 +1224,15 @@ impl GameWorld {
     }
 
     /// Portal de la compuerta (Warp Gate) con su velo; en el nivel final, además, La Reina.
-    fn gate(&self, out: &mut Vec<Draw>, models: &Models, a: &Anim, h: f32, world: &World) {
+    fn gate(
+        &self,
+        out: &mut Vec<Draw>,
+        actors: &mut Vec<Actor>,
+        models: &Models,
+        a: &Anim,
+        h: f32,
+        world: &World,
+    ) {
         let t = self.t;
         let still = self.reduced_motion;
         let (color, level) = gate_look(a.cell.visual);
@@ -1310,17 +1319,17 @@ impl GameWorld {
             ];
             if let Some(m) = models.get(ModelId::Queen) {
                 let s = m.scale_for_height(1.25);
-                self.model(
-                    out,
-                    m,
-                    chain(&[
+                actors.push(Actor {
+                    model: ModelId::Queen,
+                    xf: chain(&[
                         translate([q[0], q[1] - 0.6, q[2]]),
                         rot_y(0.5 + if still { 0.0 } else { (t * 0.5).sin() * 0.25 }),
                         scale([s, s, s]),
                     ]),
-                    (lin(0xffc933), 0.35),
-                    [1.0, 1.0, 1.0],
-                );
+                    tint: [1.0, 1.0, 1.0],
+                    emissive: (lin(0xffc933), 0.35),
+                    clip: Clip::Fly,
+                });
             }
             let gold = lin(0xffd23f);
             for (i, radius) in [0.95f32, 1.2].into_iter().enumerate() {
@@ -1453,7 +1462,7 @@ impl GameWorld {
     }
 
     /// Portada: la colmena-estación con La Reina, mientras aún no hay programa (formularios y espera).
-    fn showcase(&self, out: &mut Vec<Draw>, models: &Models) {
+    fn showcase(&self, out: &mut Vec<Draw>, actors: &mut Vec<Actor>, models: &Models) {
         let t = if self.reduced_motion { 0.0 } else { self.t };
         let amber = lin(0xffc933);
         let flat = rot_x(-FRAC_PI_2);
@@ -1472,17 +1481,17 @@ impl GameWorld {
         }
         if let Some(m) = models.get(ModelId::Queen) {
             let k = m.scale_for_height(1.7);
-            self.model(
-                out,
-                m,
-                chain(&[
+            actors.push(Actor {
+                model: ModelId::Queen,
+                xf: chain(&[
                     translate([0.0, 3.5 + (t * 1.3).sin() * 0.12, 0.0]),
                     rot_y(-0.5 + (t * 0.3).sin() * 0.25),
                     scale([k, k, k]),
                 ]),
-                (amber, 0.2),
-                [1.0, 1.0, 1.0],
-            );
+                tint: [1.0, 1.0, 1.0],
+                emissive: (amber, 0.2),
+                clip: Clip::Fly,
+            });
         }
         for (ring, speed) in [(1.9f32, 0.5f32), (2.5, -0.33)] {
             out.push(Draw::new(
@@ -1515,10 +1524,9 @@ impl GameWorld {
                 let f = i as f32;
                 let a = t * (0.45 + f * 0.07) + f * 1.7;
                 let r = 3.4 + f * 0.6;
-                self.model(
-                    out,
-                    m,
-                    chain(&[
+                actors.push(Actor {
+                    model: ModelId::Honeybee,
+                    xf: chain(&[
                         translate([
                             a.cos() * r,
                             1.6 + f * 0.55 + (t * 2.0 + f).sin() * 0.1,
@@ -1527,9 +1535,10 @@ impl GameWorld {
                         rot_y(-a),
                         scale([k, k, k]),
                     ]),
-                    (amber, 0.12),
-                    [1.0, 1.0, 1.0],
-                );
+                    tint: [1.0, 1.0, 1.0],
+                    emissive: (amber, 0.12),
+                    clip: Clip::Fly,
+                });
             }
         }
         // Baldosas de colores, como las del juego, y piezas de estación alrededor.
@@ -1969,5 +1978,50 @@ mod tests {
         assert!(g.camera.distance > near + 3.0);
         let b = g.world().unwrap().bounds;
         assert!((g.camera.target[0] - (b.min_x + b.max_x) / 2.0).abs() < 0.5);
+    }
+
+    #[test]
+    fn the_bee_picks_its_clip_from_how_it_moves() {
+        let models = Models::load();
+        let mut w = GameWorld::default();
+        w.set_world(build_world(&program(false)));
+        let clip = |w: &GameWorld| {
+            let frame = w.frame(&models);
+            frame
+                .actors
+                .iter()
+                .find(|a| a.model == ModelId::Honeybee)
+                .expect("la abeja está en escena")
+                .clip
+        };
+        for _ in 0..240 {
+            w.step(1.0 / 60.0);
+        }
+        assert_eq!(clip(&w), Clip::Idle);
+        w.keys.right = true;
+        for _ in 0..10 {
+            w.step(1.0 / 60.0);
+        }
+        assert_eq!(clip(&w), Clip::Fly);
+        w.keys.sprint = true;
+        w.step(1.0 / 60.0);
+        assert_eq!(clip(&w), Clip::FlyFast);
+        w.keys = Default::default();
+        for _ in 0..240 {
+            w.step(1.0 / 60.0);
+        }
+        assert_eq!(clip(&w), Clip::Idle);
+    }
+
+    #[test]
+    fn flattening_the_actors_gives_the_static_renderer_the_same_bees() {
+        let models = Models::load();
+        let w = GameWorld::default();
+        let frame = w.frame(&models);
+        let (draws, actors) = (frame.draws.len(), frame.actors.len());
+        assert!(actors > 0);
+        let flat = frame.flatten(&models);
+        assert!(flat.actors.is_empty());
+        assert!(flat.draws.len() >= draws + actors);
     }
 }

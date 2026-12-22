@@ -58,7 +58,7 @@ impl Compositor<State> for Stage {
             };
             // Un fotograma lento no debe lanzar a la abeja: se limita el paso.
             s.game.step((f.dt as f32).min(0.1));
-            let frame = s.game.frame(&self.models);
+            let frame = s.game.frame(&self.models).flatten(&self.models);
             let size = target_size(rect, f.rt.env.scale, s.game.high_quality);
             let dpr = size.0 as f32 / rect[2].max(1.0);
             let gpu = self.gpu.as_mut().unwrap();

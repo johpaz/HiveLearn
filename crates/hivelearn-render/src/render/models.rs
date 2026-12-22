@@ -16,7 +16,7 @@ macro_rules! models {
         pub const ALL: &[ModelId] = &[$(ModelId::$name),+];
         impl ModelId {
             pub fn file(self) -> &'static str { match self { $(ModelId::$name => $file),+ } }
-            fn bytes(self) -> &'static [u8] {
+            pub fn bytes(self) -> &'static [u8] {
                 match self { $(ModelId::$name => include_bytes!(concat!("../../../../assets/models/", $file, ".glb"))),+ }
             }
         }
@@ -57,6 +57,8 @@ pub struct Model {
     pub alpha: Option<(Shape, f32)>,
     /// Ancho (x), alto (y) y fondo (z).
     pub size: [f32; 3],
+    /// Desplazamiento que centra el modelo del archivo en su huella y lo apoya en el suelo.
+    pub shift: [f32; 3],
 }
 
 impl Model {
@@ -82,7 +84,7 @@ impl Models {
         let mut meshes = Vec::new();
         let mut list = Vec::new();
         for id in ALL {
-            let model = parse(id.bytes()).map(|(opaque, alpha, size)| {
+            let model = parse(id.bytes()).map(|(opaque, alpha, size, shift)| {
                 let mut put = |m: Mesh| {
                     meshes.push(m);
                     Shape::Model((meshes.len() - 1) as u16)
@@ -91,6 +93,7 @@ impl Models {
                     opaque: opaque.map(&mut put),
                     alpha: alpha.map(|(m, a)| (put(m), a)),
                     size,
+                    shift,
                 }
             });
             if model.is_none() {
@@ -142,9 +145,9 @@ fn xf_dir(m: &Mat4, d: [f32; 3]) -> [f32; 3] {
     }
 }
 
-type Parsed = (Option<Mesh>, Option<(Mesh, f32)>, [f32; 3]);
+type Parsed = (Option<Mesh>, Option<(Mesh, f32)>, [f32; 3], [f32; 3]);
 
-/// Lee un GLB y devuelve la malla opaca, la translúcida (con su opacidad) y el tamaño.
+/// Lee un GLB y devuelve la malla opaca, la translúcida (con su opacidad), el tamaño y el desplazamiento aplicado.
 pub fn parse(bytes: &[u8]) -> Option<Parsed> {
     let gltf = gltf::Gltf::from_slice(bytes).ok()?;
     let blob = gltf.blob.as_deref()?;
@@ -248,6 +251,7 @@ pub fn parse(bytes: &[u8]) -> Option<Parsed> {
         (!opaque.verts.is_empty()).then_some(opaque),
         (!alpha.verts.is_empty()).then_some((alpha, alpha_value)),
         size,
+        shift,
     ))
 }
 
@@ -311,6 +315,7 @@ mod tests {
             opaque: None,
             alpha: None,
             size: [2.0, 4.0, 1.0],
+            shift: [0.0; 3],
         };
         assert_eq!(m.scale_for_height(1.0), 0.25);
         assert_eq!(m.scale_for_width(1.0), 0.5);
@@ -319,5 +324,22 @@ mod tests {
     #[test]
     fn garbage_is_rejected_without_panicking() {
         assert!(parse(b"no es un glb").is_none());
+    }
+
+    /// La escena animada pide los clips por posición: si alguien vuelve a exportar las abejas, el orden importa.
+    #[test]
+    fn the_bees_bring_their_clips_in_the_expected_order() {
+        use crate::render::scene::Clip;
+        for id in [ModelId::Honeybee, ModelId::Queen] {
+            let gltf = gltf::Gltf::from_slice(id.bytes()).unwrap();
+            let names: Vec<_> = gltf.animations().filter_map(|a| a.name()).collect();
+            for (clip, name) in [
+                (Clip::Idle, "Idle"),
+                (Clip::Fly, "Fly"),
+                (Clip::FlyFast, "Fly fast"),
+            ] {
+                assert_eq!(names.get(clip.index()), Some(&name), "{}", id.file());
+            }
+        }
     }
 }

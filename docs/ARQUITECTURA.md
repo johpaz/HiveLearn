@@ -71,4 +71,6 @@ La constitución es una guarda de prompt, no una garantía: las garantías duras
 
 El workspace Cargo contiene el ejecutable y siete bibliotecas. Rune entrega los trabajos de interfaz a hilos de Rust. El motor educativo se comunica con los agentes mediante el contrato `Llm`. HiveDB guarda el progreso y los perfiles locales. El renderizador wgpu carga los GLB incrustados en el binario y Rodio sintetiza la música y los efectos.
 
+`crates/hivelearn-scene` dibuja la misma escena con Bevy 0.19, sin ventana propia: abejas animadas, sombras y resplandor. Todavía no lo usa la app; es el paso previo a sustituir Rune por GPUI. Recibe el `SceneFrame` del juego y devuelve una textura, o su copia en memoria. Para verla: `cargo run --release -p hivelearn-scene --example shot -- salida.png`.
+
 El modo personal y el institucional usan carpetas distintas. La institución guarda las cuentas y los informes en una base común, con una base independiente por alumno. El administrador elige los modelos, cada docente gestiona su grupo y el estudiante ve los temas asignados y sus evaluaciones. El portal TypeScript conserva los flujos pendientes de migrar. Consulta la [guía de escritorio](../apps/hivelearn-desktop/README.md).
