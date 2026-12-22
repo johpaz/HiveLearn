@@ -1,7 +1,8 @@
-//! HiveLearn de escritorio: el juego del programa formativo, nativo sobre Rune. Todo corre en este proceso: el
-//! motor del programa (`engine`) y los agentes, que llaman al modelo con el SDK de Rust (`sdk`).
+//! HiveLearn de escritorio: el juego del programa formativo, nativo. Todo corre en este proceso: el motor del
+//! programa (`engine`) y los agentes, que llaman al modelo con el SDK de Rust (`sdk`).
 //!
-//! `hivelearn-desktop` abre la ventana. `--shot salida.png` guarda una captura de la escena 3D sin ventana;
+//! `hivelearn-desktop` abre la ventana: en Linux con GPUI y Bevy (`hivelearn-gpui`); en Windows y macOS, o con
+//! `--rune`, con Rune (`hivelearn-ui`). `--scene <nombre>` abre una pantalla de ejemplo, sin datos ni red. `--shot salida.png` guarda una captura de la escena 3D sin ventana;
 //! `--snap salida.png --scene <nombre>` (herramienta de Rune) guarda una pantalla completa con su interfaz;
 //! `--play-check` juega un programa entero sin ventana.
 
@@ -180,6 +181,11 @@ fn poll(s: &mut State, t: f64, tx: &mut Tx) -> bool {
     tx.wake_after(std::time::Duration::from_millis(
         if s.screen == Screen::Game { 33 } else { 150 },
     ));
+    tick(s, t)
+}
+
+/// Aplica los resultados que llegaron y lanza los trabajos pendientes. Devuelve si hay que redibujar.
+fn tick(s: &mut State, t: f64) -> bool {
     s.now = t;
     let events: Vec<Event> = std::mem::take(&mut *EVENTS.lock().unwrap());
     let status = hivelearn_inference::status();
@@ -314,6 +320,66 @@ fn scene_boot_error(s: &mut State) {
     s.boot_error = Some("No se pudo abrir la carpeta de datos de HiveLearn.".into());
 }
 
+/// Pantallas de ejemplo, por nombre.
+const SCENES: &[(&str, fn(&mut State))] = &[
+    ("local", |s| {
+        s.screen = Screen::Settings;
+        s.local.catalog = true;
+        s.local.hardware = hivelearn_models::hardware()
+    }),
+    ("library", |s| s.screen = Screen::Library),
+    ("welcome", |s| s.screen = Screen::Welcome),
+    ("school", |s| s.screen = Screen::School),
+    ("settings", scene_settings),
+    ("settings-hive", scene_settings_hive),
+    ("intent", scene_intent),
+    ("generating", scene_generating),
+    ("game", scene_game),
+    ("game-long", scene_game_long),
+    ("gate", scene_gate),
+    ("closed", scene_closed),
+    ("boot-error", scene_boot_error),
+];
+
+/// Pantalla de ejemplo pedida con `--scene`, si la hay.
+fn example(args: &[String]) -> Option<&str> {
+    let i = args.iter().position(|a| a == "--scene")?;
+    args.get(i + 1).map(String::as_str)
+}
+
+/// Abre la ventana de GPUI, salvo que se pida Rune o una de sus herramientas. Devuelve si la abrió.
+#[cfg(target_os = "linux")]
+fn open_gpui(args: &[String]) -> bool {
+    if is_headless(args) || args.iter().any(|a| a == "--rune") {
+        return false;
+    }
+    let mut state = State::default();
+    let Some(name) = example(args) else {
+        hivelearn_gpui::run(
+            state,
+            |s, t| {
+                tick(s, t);
+            },
+            true,
+        );
+        return true;
+    };
+    let Some((_, setup)) = SCENES.iter().find(|(n, _)| *n == name) else {
+        let names: Vec<_> = SCENES.iter().map(|s| s.0).collect();
+        eprintln!("No existe la pantalla «{name}». Hay: {}", names.join(", "));
+        std::process::exit(1)
+    };
+    setup(&mut state);
+    state.jobs.clear();
+    // Los trabajos de una pantalla de ejemplo se descartan: no tocan el disco ni la red.
+    hivelearn_gpui::run(state, |s, _| s.jobs.clear(), false);
+    true
+}
+#[cfg(not(target_os = "linux"))]
+fn open_gpui(_: &[String]) -> bool {
+    false
+}
+
 /// Las herramientas sin ventana de Rune terminan el proceso sin tocar el disco ni la red.
 fn is_headless(args: &[String]) -> bool {
     args.iter().any(|a| {
@@ -397,7 +463,7 @@ fn main() {
         }
         return;
     }
-    if !is_headless(&args) {
+    if !is_headless(&args) && example(&args).is_none() {
         if args.iter().any(|a| a == "--institution") {
             if let Err(e) = school::start() {
                 post(Event::Boot(Err(e)))
@@ -408,26 +474,11 @@ fn main() {
             post(Event::Welcome)
         }
     }
+    if open_gpui(&args) {
+        return;
+    }
     let app = rune::App::new(AppSpec::<State> {
-        scenes: &[
-            ("local", |s| {
-                s.screen = Screen::Settings;
-                s.local.catalog = true;
-                s.local.hardware = hivelearn_models::hardware()
-            }),
-            ("library", |s| s.screen = Screen::Library),
-            ("welcome", |s| s.screen = Screen::Welcome),
-            ("school", |s| s.screen = Screen::School),
-            ("settings", scene_settings),
-            ("settings-hive", scene_settings_hive),
-            ("intent", scene_intent),
-            ("generating", scene_generating),
-            ("game", scene_game),
-            ("game-long", scene_game_long),
-            ("gate", scene_gate),
-            ("closed", scene_closed),
-            ("boot-error", scene_boot_error),
-        ],
+        scenes: SCENES,
         poll: Some(poll),
         on_key: Some(on_key),
         min_size: Some((960.0, 600.0)),

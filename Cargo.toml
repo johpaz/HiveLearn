@@ -16,6 +16,8 @@ hivelearn-agents = { path = "crates/hivelearn-agents" }
 hivelearn-render = { path = "crates/hivelearn-render" }
 hivelearn-game = { path = "crates/hivelearn-game" }
 hivelearn-ui = { path = "crates/hivelearn-ui" }
+hivelearn-scene = { path = "crates/hivelearn-scene" }
+hivelearn-gpui = { path = "crates/hivelearn-gpui" }
 rune = { git = "https://github.com/anomalyco/rune", rev = "5fd9bfa2ec89e6325d6435d95066336d93369d69" }
 hive-agent-core = "0.1.2"
 tokio = { version = "1", features = ["rt-multi-thread"] }

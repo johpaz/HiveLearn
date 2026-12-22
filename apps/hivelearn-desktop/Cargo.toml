@@ -21,5 +21,8 @@ image.workspace = true
 pollster.workspace = true
 serde_json.workspace = true
 
+[target.'cfg(target_os = "linux")'.dependencies]
+hivelearn-gpui.workspace = true
+
 [features]
 embeddings = ["hivelearn-storage/hivedb-embed"]
