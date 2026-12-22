@@ -3,6 +3,7 @@
 //! Así toda la lógica se prueba sin modelo ni ventana.
 
 use crate::config::{Provider, PRESETS};
+use crate::field::Field;
 use crate::game::layout::{self, build_world, CellKind, Visual};
 use crate::game::world::GameWorld;
 use crate::hive_import::Source;
@@ -10,7 +11,6 @@ use crate::program::{
     AnswerResult, CheckpointResult, Decision, IntentInput, LevelKind, Material, Program,
 };
 use hivelearn_storage::school::{Command, Dashboard, Role};
-use rune::TextEdit;
 use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -111,9 +111,9 @@ pub const STYLE: [(&str, &str); 4] = [
 pub struct State {
     pub local: crate::local::Local,
     pub dashboard: Dashboard,
-    pub account: TextEdit,
-    pub password: TextEdit,
-    pub school_value: TextEdit,
+    pub account: Field,
+    pub password: Field,
+    pub school_value: Field,
     pub pending_school: bool,
     pub history: Vec<Program>,
     pub show_history: bool,
@@ -121,18 +121,18 @@ pub struct State {
     pub boot_error: Option<String>,
     // ── proveedor de modelos ──
     pub provider: Provider,
-    pub url: TextEdit,
-    pub model: TextEdit,
-    pub overrides: [TextEdit; 3],
-    pub key: TextEdit,
+    pub url: Field,
+    pub model: Field,
+    pub overrides: [Field; 3],
+    pub key: Field,
     pub settings_error: Option<String>,
     pub hive: Vec<Source>,
     /// Proveedor de Hive elegido en los ajustes (para mostrar sus modelos).
     pub hive_pick: Option<usize>,
     pub saving: bool,
     // ── intención ──
-    pub topic: TextEdit,
-    pub goal: TextEdit,
+    pub topic: Field,
+    pub goal: Field,
     pub minutes: usize,
     pub energy: usize,
     pub prior: usize,
@@ -147,9 +147,9 @@ pub struct State {
     pub material: HashMap<String, String>,
     loading: HashSet<String>,
     pub choice: Option<usize>,
-    pub open: TextEdit,
+    pub open: Field,
     /// Nombre del alumno (va sobre su abeja) y color elegido.
-    pub player: TextEdit,
+    pub player: Field,
     pub avatar_color: usize,
     /// Último recorrido del arrastre con el que se gira la cámara.
     pub drag_last: (f32, f32),
@@ -172,25 +172,25 @@ impl Default for State {
         State {
             local: Default::default(),
             dashboard: Dashboard::default(),
-            account: TextEdit::new(""),
-            password: TextEdit::new("").secure(),
-            school_value: TextEdit::new(""),
+            account: Field::new(""),
+            password: Field::secret(),
+            school_value: Field::new(""),
             pending_school: false,
             history: vec![],
             show_history: false,
             screen: Screen::Boot,
             boot_error: None,
             provider: Provider::default(),
-            url: TextEdit::new(""),
-            model: TextEdit::new(""),
-            overrides: std::array::from_fn(|_| TextEdit::new("")),
-            key: TextEdit::new("").secure(),
+            url: Field::new(""),
+            model: Field::new(""),
+            overrides: std::array::from_fn(|_| Field::new("")),
+            key: Field::secret(),
             settings_error: None,
             hive: Vec::new(),
             hive_pick: None,
             saving: false,
-            topic: TextEdit::new(""),
-            goal: TextEdit::new(""),
+            topic: Field::new(""),
+            goal: Field::new(""),
             minutes: 1,
             energy: 1,
             prior: 0,
@@ -203,8 +203,8 @@ impl Default for State {
             material: HashMap::new(),
             loading: HashSet::new(),
             choice: None,
-            open: TextEdit::new(""),
-            player: TextEdit::new(""),
+            open: Field::new(""),
+            player: Field::new(""),
             avatar_color: 0,
             drag_last: (0.0, 0.0),
             result: None,
@@ -272,7 +272,7 @@ impl State {
                     2
                 }
             });
-        self.overrides = std::array::from_fn(|i| TextEdit::new(&provider.agent_models[i]));
+        self.overrides = std::array::from_fn(|i| Field::new(&provider.agent_models[i]));
         self.url.text = provider.base_url.clone();
         self.model.text = provider.model.clone();
         self.key.text = provider.api_key.clone();
@@ -290,7 +290,7 @@ impl State {
     pub fn school_submit(&mut self) {
         let n = self.account.text.clone();
         let password = std::mem::take(&mut self.password.text);
-        self.password = TextEdit::new("").secure();
+        self.password = Field::secret();
         self.school(if self.dashboard.user.is_some() {
             Command::Create(n, password)
         } else {
@@ -372,12 +372,12 @@ impl State {
         };
         self.hive_pick = None;
         if self.provider.is_local() {
-            self.model = TextEdit::new("");
+            self.model = Field::new("");
             self.local.reference = None;
         }
         self.provider.apply_preset(index);
-        self.key = TextEdit::new("").secure();
-        self.overrides = std::array::from_fn(|_| TextEdit::new(""));
+        self.key = Field::secret();
+        self.overrides = std::array::from_fn(|_| Field::new(""));
         self.url.text = preset.base_url.into();
     }
 
@@ -389,7 +389,7 @@ impl State {
             && (!self.provider.headers.is_empty()
                 || (!self.key.text.is_empty() && self.key.text == self.provider.api_key))
         {
-            self.key = TextEdit::new("").secure();
+            self.key = Field::secret();
             self.provider.headers.clear();
             self.settings_error =
                 Some("Cambió la dirección. Confirma la clave para el nuevo servidor.".into());
@@ -490,7 +490,7 @@ impl State {
     }
 
     fn load_profile(&mut self, profile: crate::config::Profile) {
-        self.player = TextEdit::new(&profile.name);
+        self.player = Field::new(&profile.name);
         self.avatar_color = profile
             .color
             .min(crate::game::world::AVATAR_COLORS.len() - 1);
@@ -705,7 +705,7 @@ impl State {
                 match result {
                     Ok(v) => {
                         self.local.view = v;
-                        self.local.path = TextEdit::new("")
+                        self.local.path = Field::new("")
                     }
                     Err(e) => self.local.info = Some(Err(e)),
                 }
@@ -731,8 +731,8 @@ impl State {
                         }
                         self.dashboard = d;
                         self.form_error = None;
-                        self.account = TextEdit::new("");
-                        self.school_value = TextEdit::new("");
+                        self.account = Field::new("");
+                        self.school_value = Field::new("");
                     }
                 }
             }

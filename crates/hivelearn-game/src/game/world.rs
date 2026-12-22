@@ -2012,16 +2012,4 @@ mod tests {
         }
         assert_eq!(clip(&w), Clip::Idle);
     }
-
-    #[test]
-    fn flattening_the_actors_gives_the_static_renderer_the_same_bees() {
-        let models = Models::load();
-        let w = GameWorld::default();
-        let frame = w.frame(&models);
-        let (draws, actors) = (frame.draws.len(), frame.actors.len());
-        assert!(actors > 0);
-        let flat = frame.flatten(&models);
-        assert!(flat.actors.is_empty());
-        assert!(flat.draws.len() >= draws + actors);
-    }
 }

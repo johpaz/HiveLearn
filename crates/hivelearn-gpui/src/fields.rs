@@ -5,14 +5,11 @@ use crate::desk::Desk;
 use crate::kit::*;
 use gpui::{prelude::*, *};
 use gpui_components::input::{Input, InputEvent, InputState, Textarea, TextareaState};
-use rune::TextEdit;
+use hivelearn_ui::field::Field;
 use std::collections::HashMap;
 
-pub type Pick = fn(&mut State) -> &mut TextEdit;
+pub type Pick = fn(&mut State) -> &mut Field;
 type Submit = fn(&mut State);
-
-/// Campos que se muestran con puntos.
-const SECRET: [&str; 2] = ["school/password", "settings/key"];
 
 #[derive(Clone)]
 enum Edit {
@@ -121,12 +118,12 @@ pub fn field(
     ui: &mut Ui,
     key: &'static str,
     hint: &'static str,
-    value: &TextEdit,
+    value: &Field,
     pick: Pick,
     submit: Submit,
 ) -> Div {
     if !ui.fields.0.contains_key(key) {
-        let (text, masked) = (value.text.clone(), SECRET.contains(&key));
+        let (text, masked) = (value.text.clone(), value.secret);
         let window = &mut *ui.window;
         let input = ui.cx.new(|cx| {
             InputState::new(window, cx)
@@ -168,7 +165,7 @@ pub fn field(
 }
 
 /// Campo de varias líneas, con una sugerencia que cambia según la celda.
-pub fn area(ui: &mut Ui, key: &'static str, hint: &str, value: &TextEdit, pick: Pick) -> Div {
+pub fn area(ui: &mut Ui, key: &'static str, hint: &str, value: &Field, pick: Pick) -> Div {
     if !ui.fields.0.contains_key(key) {
         let text = value.text.clone();
         let window = &mut *ui.window;

@@ -1,7 +1,7 @@
 //! Traduce las teclas de GPUI al mapa del juego, que es el mismo de `hivelearn_ui::input`.
 
 use gpui::Keystroke;
-use rune::{Key, KeyEvent, Mods};
+use hivelearn_ui::input::{Key, KeyEvent, Mods};
 
 pub fn translate(k: &Keystroke) -> KeyEvent {
     let key = match k.key.as_str() {
@@ -25,7 +25,6 @@ pub fn translate(k: &Keystroke) -> KeyEvent {
             shift: k.modifiers.shift,
             ctrl: k.modifiers.control,
             alt: k.modifiers.alt,
-            cmd: k.modifiers.platform || k.modifiers.control,
             logo: k.modifiers.platform,
         },
     }

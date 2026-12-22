@@ -1,4 +1,4 @@
-//! Cámara orbital y matrices. Lógica pura: no sabe nada de wgpu ni de Rune.
+//! Cámara orbital y matrices. Lógica pura: no sabe nada de Bevy ni de la interfaz.
 
 pub type Mat4 = [f32; 16]; // columna mayor, como WGSL
 pub type Vec3 = [f32; 3];

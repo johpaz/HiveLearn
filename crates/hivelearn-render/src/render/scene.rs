@@ -3,7 +3,7 @@
 
 use super::camera::{Mat4, Vec3};
 use super::mesh::Mesh;
-use super::models::{ModelId, Models};
+use super::models::ModelId;
 use super::xform::{chain, translate};
 
 fn milli(v: f32) -> u32 {
@@ -204,7 +204,7 @@ pub struct Actor {
 #[derive(Clone, Debug)]
 pub struct SceneFrame {
     pub draws: Vec<Draw>,
-    /// Personajes animados. Un renderer sin esqueletos los dibuja con `flatten`.
+    /// Personajes animados con su esqueleto.
     pub actors: Vec<Actor>,
     /// Sin movimiento: los personajes se quedan en la primera pose de su clip.
     pub still: bool,
@@ -231,18 +231,6 @@ impl Default for SceneFrame {
             sun: 3.0,
             fog: (60.0, 170.0),
         }
-    }
-}
-
-impl SceneFrame {
-    /// Convierte los personajes en mallas quietas, para el renderer que no anima esqueletos.
-    pub fn flatten(mut self, models: &Models) -> SceneFrame {
-        for a in std::mem::take(&mut self.actors) {
-            if let Some(m) = models.get(a.model) {
-                m.draw(&mut self.draws, a.xf, a.emissive, a.tint);
-            }
-        }
-        self
     }
 }
 

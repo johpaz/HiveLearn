@@ -4,8 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# Solo Linux por ahora: gpui-ce no acepta texturas wgpu en Windows y macOS está sin comprobar. Allí sigue Rune.
-[target.'cfg(target_os = "linux")'.dependencies]
+[dependencies]
 hivelearn-agents.workspace = true
 hivelearn-core.workspace = true
 hivelearn-game.workspace = true
@@ -16,12 +15,20 @@ hivelearn-research.workspace = true
 hivelearn-scene.workspace = true
 hivelearn-storage.workspace = true
 hivelearn-ui.workspace = true
-# Los campos de `State` siguen siendo `rune::TextEdit` mientras convivan las dos interfaces.
-rune.workspace = true
-gpui = { package = "gpui-ce", version = "=0.3.0", features = ["custom-gpu"] }
-gpui_platform = { package = "gpui_ce_platform", version = "=0.3.0" }
-gpui_wgpu = { package = "gpui_ce_wgpu", version = "=0.3.0", features = ["custom-gpu"] }
+image.workspace = true
+gpui = { package = "gpui-ce", version = "=0.3.0" }
 gpui_components = { package = "gpui_ce_components", version = "=0.3.0" }
 
-[target.'cfg(target_os = "linux")'.dev-dependencies]
-gpui = { package = "gpui-ce", version = "=0.3.0", features = ["custom-gpu", "test-support"] }
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+gpui_platform = { package = "gpui_ce_platform", version = "=0.3.0" }
+
+# En macOS se elige el dibujo con wgpu, que es el que puede mostrar la textura de la escena.
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui_platform = { package = "gpui_ce_platform", version = "=0.3.0", features = ["macos-wgpu", "font-kit", "runtime_shaders"] }
+
+# En Windows GPUI dibuja con DirectX y no admite texturas ajenas.
+[target.'cfg(not(target_os = "windows"))'.dependencies]
+gpui_wgpu = { package = "gpui_ce_wgpu", version = "=0.3.0", features = ["custom-gpu"] }
+
+[dev-dependencies]
+gpui = { package = "gpui-ce", version = "=0.3.0", features = ["test-support"] }

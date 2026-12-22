@@ -69,10 +69,10 @@ La constitución es una guarda de prompt, no una garantía: las garantías duras
 
 ## Escritorio Rust
 
-El workspace Cargo contiene el ejecutable y doce bibliotecas. La interfaz entrega los trabajos a hilos de Rust. El motor educativo se comunica con los agentes mediante el contrato `Llm`. HiveDB guarda el progreso y los perfiles locales. El renderizador wgpu carga los GLB incrustados en el binario y Rodio sintetiza la música y los efectos.
+El workspace Cargo contiene el ejecutable y doce bibliotecas. La interfaz entrega los trabajos a hilos de Rust. El motor educativo se comunica con los agentes mediante el contrato `Llm`. HiveDB guarda el progreso y los perfiles locales. La escena de Bevy carga los GLB incrustados en el binario y Rodio sintetiza la música y los efectos.
 
-`crates/hivelearn-scene` dibuja la misma escena con Bevy 0.19, sin ventana propia: abejas animadas, sombras y resplandor. Recibe el `SceneFrame` del juego y devuelve una textura, o su copia en memoria. Para verla: `cargo run --release -p hivelearn-scene --example shot -- salida.png`.
+`crates/hivelearn-scene` dibuja la misma escena con Bevy 0.19, sin ventana propia: abejas animadas, sombras y resplandor. Recibe el `SceneFrame` del juego y devuelve una textura, o su copia en memoria. Para verla sin ventana: `cargo run --release --locked -- --shot salida.png`.
 
-Hay dos interfaces sobre el mismo estado y las mismas reglas (`hivelearn_ui::app`). En Linux se usa `crates/hivelearn-gpui`: GPUI dibuja los paneles y muestra la textura de `hivelearn-scene`, que comparte su dispositivo gráfico. En Windows y macOS, o con `--rune`, se usa `crates/hivelearn-ui`, con Rune y el renderizador wgpu propio. Rune se retirará cuando la ventana nueva esté comprobada en los tres sistemas.
+`crates/hivelearn-ui` guarda el estado y las reglas de la interfaz, sin dibujar nada. `crates/hivelearn-gpui` dibuja los paneles con GPUI y muestra la imagen de `crates/hivelearn-scene`, que pinta con Bevy lo que describe `crates/hivelearn-render` (mallas, cámara, modelos y lista de dibujos, sin GPU). En Linux y macOS la escena comparte el dispositivo gráfico de la ventana; en Windows se copia cada fotograma por memoria.
 
 El modo personal y el institucional usan carpetas distintas. La institución guarda las cuentas y los informes en una base común, con una base independiente por alumno. El administrador elige los modelos, cada docente gestiona su grupo y el estudiante ve los temas asignados y sus evaluaciones. El portal TypeScript conserva los flujos pendientes de migrar. Consulta la [guía de escritorio](../apps/hivelearn-desktop/README.md).

@@ -1,10 +1,10 @@
+use crate::field::Field;
 use crate::{
     app::{Event, Job, Screen, State},
     config::Provider,
 };
 use hivelearn_models::{hardware, model, Hardware};
 use hivelearn_research::{LibraryView, Task};
-use rune::TextEdit;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
@@ -42,8 +42,8 @@ pub struct Local {
     pub pending: bool,
     pub info: Option<Result<String, String>>,
     pub hardware: Hardware,
-    pub path: TextEdit,
-    pub question: TextEdit,
+    pub path: Field,
+    pub question: Field,
     pub view: LibraryView,
     pub citation: Option<usize>,
     pub confirm: String,
@@ -61,8 +61,8 @@ impl Default for Local {
             pending: false,
             info: None,
             hardware: Hardware::default(),
-            path: TextEdit::new(""),
-            question: TextEdit::new(""),
+            path: Field::new(""),
+            question: Field::new(""),
             view: LibraryView::default(),
             citation: None,
             confirm: String::new(),
@@ -109,14 +109,14 @@ impl State {
     pub fn open_library(&mut self) {
         if self.provider.is_local() {
             self.screen = Screen::Library;
-            self.local.path = TextEdit::new("");
+            self.local.path = Field::new("");
             self.research(Task::List)
         }
     }
     pub fn from_report(&mut self) {
         if let Some(a) = &self.local.view.answer {
-            self.topic = TextEdit::new(&a.query.chars().take(120).collect::<String>());
-            self.goal = TextEdit::new("Aplicar y comprobar los hallazgos de mi investigación");
+            self.topic = Field::new(&a.query.chars().take(120).collect::<String>());
+            self.goal = Field::new("Aplicar y comprobar los hallazgos de mi investigación");
             self.local.reference = Some(a.text.chars().take(2400).collect());
             self.screen = Screen::Intent
         }
