@@ -15,15 +15,19 @@ use sysinfo::{Disks, System};
 #[derive(Debug, Clone, Copy)]
 pub struct Model {
     pub id: &'static str,
+    pub title: &'static str,
+    pub quant: &'static str,
     pub repo: &'static str,
     pub revision: &'static str,
     pub file: &'static str,
     pub bytes: u64,
     pub sha: &'static str,
 }
-pub const CATALOG: [Model; 2] = [
+pub const CATALOG: [Model; 4] = [
     Model {
         id: "qwen3-4b",
+        title: "Qwen3 4B Instruct · Uso general",
+        quant: "Q5_K_M",
         repo: "unsloth/Qwen3-4B-Instruct-2507-GGUF",
         revision: "a06e946bb6b655725eafa393f4a9745d460374c9",
         file: "Qwen3-4B-Instruct-2507-Q5_K_M.gguf",
@@ -32,11 +36,33 @@ pub const CATALOG: [Model; 2] = [
     },
     Model {
         id: "qwen3-8b",
+        title: "Qwen3 8B · Investigación",
+        quant: "Q5_K_M",
         repo: "Qwen/Qwen3-8B-GGUF",
         revision: "7c41481f57cb95916b40956ab2f0b139b296d974",
         file: "Qwen3-8B-Q5_K_M.gguf",
         bytes: 5851112224,
         sha: "068bae163faa96ad48032daf4e071a6a28fe67d8dcc95367609c2ff165e52738",
+    },
+    Model {
+        id: "omni-edu-4b",
+        title: "Omni-Edu Pro 4B · Tutor escolar",
+        quant: "Q4_K_M",
+        repo: "lhpku20010120/Omni-Edu-Pro-4B-GGUF",
+        revision: "4e7b5fbbd1e2f35d7aefbe84505a7d0b85529df2",
+        file: "OmniEdu-Pro-4B-Q4_K_M.gguf",
+        bytes: 2708804896,
+        sha: "3ec9a4f9b316e15c4429bccfbc6119500821773231b249a4c8ef751d5976d802",
+    },
+    Model {
+        id: "omni-edu-9b",
+        title: "Omni-Edu Pro 9B · Tutor escolar",
+        quant: "Q4_K_M",
+        repo: "lhpku20010120/Omni-Edu-Pro-9B-GGUF",
+        revision: "d871378b7637b83b7e6df26cb5e15b9d1eb9efde",
+        file: "OmniEdu-Pro-9B-Q4_K_M.gguf",
+        bytes: 5629109600,
+        sha: "ddb9771601fd9d47c8d30934a326e353f3efc19a3b8a926a28b9d23ef7239b33",
     },
 ];
 pub fn model(id: &str) -> Result<Model, String> {
@@ -139,6 +165,10 @@ fn check() -> Result<(), String> {
     }
 }
 impl Model {
+    /// Si la plantilla del modelo abre un bloque de razonamiento que hay que cerrar para que conteste directo.
+    pub fn thinks(self) -> bool {
+        self.id != "qwen3-4b"
+    }
     pub fn path(self) -> PathBuf {
         root().join(self.id).join(self.file)
     }

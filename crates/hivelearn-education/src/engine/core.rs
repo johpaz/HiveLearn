@@ -640,7 +640,7 @@ mod tests {
         }
     }
 
-    /// Motor con un programa recién abierto: 3 niveles, el primero con a1..a3 (la correcta es la opción 1).
+    /// Motor con un programa recién abierto: 3 niveles, el primero con a1..a3 (se contestan con `answer`).
     fn opened(name: &str) -> (Tmp, Arc<Script>, Engine, String) {
         let tmp = Tmp::new(name);
         let llm = Arc::new(Script::new(vec![(
@@ -650,6 +650,22 @@ mod tests {
         let engine = Engine::open_store(tmp.0.clone(), llm.clone()).unwrap();
         let id = engine.open(&intent()).unwrap().id;
         (tmp, llm, engine, id)
+    }
+
+    /// Contesta un nodo: 1 es la correcta y 0 y 2 las falsas, estén donde estén al mezclarlas.
+    fn answer(
+        engine: &Engine,
+        id: &str,
+        node: &str,
+        choice: usize,
+        open: &str,
+    ) -> Result<view::AnswerResult, String> {
+        let program: Program = engine.store.active().unwrap().unwrap();
+        let choice = match program.node(node) {
+            Some(n) if choice < 3 => (n.question.correct + choice + 2) % 3,
+            _ => choice,
+        };
+        engine.answer(id, node, choice, open)
     }
 
     fn answer_level(engine: &Engine, id: &str, choice: usize) {
@@ -663,7 +679,7 @@ mod tests {
             .map(|n| n.id.clone())
             .collect();
         for node in ids {
-            engine.answer(id, &node, choice, "").unwrap();
+            answer(engine, id, &node, choice, "").unwrap();
         }
     }
 
@@ -696,7 +712,7 @@ mod tests {
             serde_json::to_string_pretty(&engine.store.get::<Program>(&id).unwrap().unwrap())
                 .unwrap();
         assert!(
-            saved.contains("\"correct\": 1"),
+            saved.contains("\"correct\": "),
             "la clave se guarda en disco, no en la vista"
         );
         assert!(engine
@@ -728,7 +744,7 @@ mod tests {
     #[test]
     fn the_key_decides_and_progress_accumulates() {
         let (_tmp, _, engine, id) = opened("answer");
-        let wrong = engine.answer(&id, "a1", 0, " creo que es esto ").unwrap();
+        let wrong = answer(&engine, &id, "a1", 0, " creo que es esto ").unwrap();
         assert!(!wrong.correct);
         assert_eq!(wrong.hint.as_deref(), Some("Repasa: Entender tema a1"));
         assert_eq!(
@@ -738,7 +754,7 @@ mod tests {
                 mastered: false
             }
         );
-        let right = engine.answer(&id, "a1", 1, "").unwrap();
+        let right = answer(&engine, &id, "a1", 1, "").unwrap();
         assert!(right.correct && right.hint.is_none());
         assert_eq!(
             right.program.progress["a1"],
@@ -748,17 +764,16 @@ mod tests {
             }
         );
         // Fallar después de lograrla no la desmarca.
-        assert!(engine.answer(&id, "a1", 2, "").unwrap().program.progress["a1"].mastered);
-        assert!(engine
-            .answer(&id, "a1", 3, "")
+        assert!(answer(&engine, &id, "a1", 2, "").unwrap().program.progress["a1"].mastered);
+        assert!(answer(&engine, &id, "a1", 3, "")
             .unwrap_err()
             .contains("3 opciones"));
         assert_eq!(
-            engine.answer(&id, "zz", 1, "").unwrap_err(),
+            answer(&engine, &id, "zz", 1, "").unwrap_err(),
             "Nodo no encontrado"
         );
         assert_eq!(
-            engine.answer("otro", "a1", 1, "").unwrap_err(),
+            answer(&engine, "otro", "a1", 1, "").unwrap_err(),
             "Programa no encontrado"
         );
     }
@@ -766,7 +781,7 @@ mod tests {
     #[test]
     fn the_gate_needs_every_node_tried() {
         let (_tmp, _, engine, id) = opened("incomplete");
-        engine.answer(&id, "a1", 1, "").unwrap();
+        answer(&engine, &id, "a1", 1, "").unwrap();
         assert!(engine
             .checkpoint(&id)
             .unwrap_err()
@@ -790,8 +805,7 @@ mod tests {
         );
         assert_eq!(p.levels[1].nodes.len(), 3);
         assert!(
-            engine
-                .answer(&id, "a1", 1, "")
+            answer(&engine, &id, "a1", 1, "")
                 .unwrap_err()
                 .contains("no pertenece al nivel actual"),
             "lo cursado es historia"
@@ -802,9 +816,9 @@ mod tests {
     fn the_bar_is_two_thirds_rounded_up() {
         // 2 de 3 (0,667) no llega a 0,67: refuerza.
         let (_tmp, _, engine, id) = opened("ratio");
-        engine.answer(&id, "a1", 1, "").unwrap();
-        engine.answer(&id, "a2", 1, "").unwrap();
-        engine.answer(&id, "a3", 0, "").unwrap();
+        answer(&engine, &id, "a1", 1, "").unwrap();
+        answer(&engine, &id, "a2", 1, "").unwrap();
+        answer(&engine, &id, "a3", 0, "").unwrap();
         assert_eq!(engine.checkpoint(&id).unwrap().decision, Decision::Hold);
 
         // 3 de 4 (0,75) avanza.
@@ -816,7 +830,7 @@ mod tests {
         let engine = Engine::open_store(tmp.0.clone(), llm.clone()).unwrap();
         let id = engine.open(&intent()).unwrap().id;
         for (node, choice) in [("a1", 1), ("a2", 1), ("a3", 1), ("a4", 0)] {
-            engine.answer(&id, node, choice, "").unwrap();
+            answer(&engine, &id, node, choice, "").unwrap();
         }
         let result = engine.checkpoint(&id).unwrap();
         assert_eq!(
@@ -856,10 +870,10 @@ mod tests {
     #[test]
     fn if_the_model_fails_the_level_is_left_empty_and_prepare_falls_back_to_review() {
         let (_tmp, llm, engine, id) = opened("fallback");
-        engine.answer(&id, "a1", 1, "").unwrap();
-        engine.answer(&id, "a2", 1, "").unwrap();
-        engine.answer(&id, "a3", 0, "").unwrap();
-        engine.answer(&id, "a3", 0, "").unwrap();
+        answer(&engine, &id, "a1", 1, "").unwrap();
+        answer(&engine, &id, "a2", 1, "").unwrap();
+        answer(&engine, &id, "a3", 0, "").unwrap();
+        answer(&engine, &id, "a3", 0, "").unwrap();
         let p = engine.checkpoint(&id).unwrap().program;
         assert_eq!(p.current_level, 1);
         assert!(
@@ -929,9 +943,9 @@ mod tests {
         answer_level(&engine, &id, 1);
         llm.push("nivel_v1", Ok(level_json("x", &nodes("c", 3))));
         engine.checkpoint(&id).unwrap();
-        engine.answer(&id, "c1", 1, "").unwrap();
-        engine.answer(&id, "c2", 1, "").unwrap();
-        engine.answer(&id, "c3", 1, "").unwrap();
+        answer(&engine, &id, "c1", 1, "").unwrap();
+        answer(&engine, &id, "c2", 1, "").unwrap();
+        answer(&engine, &id, "c3", 1, "").unwrap();
         let result = engine.checkpoint(&id).unwrap();
         let p = result.program;
         assert!(p.closed());
@@ -1025,7 +1039,7 @@ mod tests {
     #[test]
     fn the_program_survives_a_restart() {
         let (tmp, _, engine, id) = opened("restart");
-        engine.answer(&id, "a1", 1, "").unwrap();
+        answer(&engine, &id, "a1", 1, "").unwrap();
         drop(engine);
         let again = Engine::open_store(tmp.0.clone(), Arc::new(Script::default())).unwrap();
         let p = again.active().expect("se retoma el programa");

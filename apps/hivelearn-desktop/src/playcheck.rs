@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-/// Agentes simulados: planes y niveles válidos, siempre con la opción correcta en la posición 1.
+/// Agentes simulados: planes y niveles válidos.
 #[derive(Default)]
 struct Canned {
     serial: AtomicUsize,
@@ -28,7 +28,7 @@ impl Canned {
         (1..=count).map(|i| json!({
             "id": format!("n{batch}-{i}"), "title": format!("{label} {i}"),
             "objective": format!("Entender {} {i}", label.to_lowercase()), "evidence": "Lo explica con un ejemplo propio",
-            "question": { "prompt": format!("¿Qué describe mejor «{label} {i}»?"), "options": ["Una idea errónea", "La idea correcta", "Otra idea errónea"], "correct": 1 },
+            "question": { "prompt": format!("¿Qué describe mejor «{label} {i}»?"), "correct": "La idea correcta", "wrong_a": "Una idea errónea", "wrong_b": "Otra idea errónea" },
         })).collect()
     }
 }

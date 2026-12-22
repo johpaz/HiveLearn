@@ -294,7 +294,7 @@ fn prompt(q: &Request) -> String {
         p.push_str(&format!("<|im_start|>user\nDevuelve exclusivamente JSON válido según este esquema: {schema}<|im_end|>\n"))
     }
     p.push_str("<|im_start|>assistant\n");
-    if q.id == "qwen3-8b" && (!q.reasoning || q.schema.is_some()) {
+    if model(&q.id).is_ok_and(Model::thinks) && (!q.reasoning || q.schema.is_some()) {
         p.push_str("<think>\n\n</think>\n\n")
     }
     p

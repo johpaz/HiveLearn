@@ -128,11 +128,6 @@ pub fn catalog(ui: &mut Ui) -> AnyElement {
     for m in CATALOG {
         let (id, installed, partial) = (m.id, m.installed(), m.partial().is_file());
         let active = s.provider.is_local() && s.provider.model == id;
-        let title = if id == "qwen3-4b" {
-            "Qwen3 4B Instruct · Tutoría"
-        } else {
-            "Qwen3 8B · Investigación"
-        };
         let tag = if active {
             "Activo"
         } else if recommended == Some(id) {
@@ -221,11 +216,12 @@ pub fn catalog(ui: &mut Ui) -> AnyElement {
                     row()
                         .w_full()
                         .justify_between()
-                        .child(strong(title))
+                        .child(strong(m.title))
                         .child(small(tag).text_color(amber())),
                 )
                 .child(small(format!(
-                    "Q5_K_M · {:.2} GB · Apache 2.0 · {}",
+                    "{} · {:.2} GB · Apache 2.0 · {}",
+                    m.quant,
                     m.bytes as f64 / 1e9,
                     if installed {
                         "Instalado"
