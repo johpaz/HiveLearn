@@ -1,0 +1,27 @@
+[package]
+name = "hivelearn-gpui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Solo Linux por ahora: gpui-ce no acepta texturas wgpu en Windows y macOS está sin comprobar. Allí sigue Rune.
+[target.'cfg(target_os = "linux")'.dependencies]
+hivelearn-agents.workspace = true
+hivelearn-core.workspace = true
+hivelearn-game.workspace = true
+hivelearn-inference.workspace = true
+hivelearn-models.workspace = true
+hivelearn-render.workspace = true
+hivelearn-research.workspace = true
+hivelearn-scene.workspace = true
+hivelearn-storage.workspace = true
+hivelearn-ui.workspace = true
+# Los campos de `State` siguen siendo `rune::TextEdit` mientras convivan las dos interfaces.
+rune.workspace = true
+gpui = { package = "gpui-ce", version = "=0.3.0", features = ["custom-gpu"] }
+gpui_platform = { package = "gpui_ce_platform", version = "=0.3.0" }
+gpui_wgpu = { package = "gpui_ce_wgpu", version = "=0.3.0", features = ["custom-gpu"] }
+gpui_components = { package = "gpui_ce_components", version = "=0.3.0" }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+gpui = { package = "gpui-ce", version = "=0.3.0", features = ["custom-gpu", "test-support"] }

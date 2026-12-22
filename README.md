@@ -2,7 +2,7 @@
 
 ## Escritorio nativo
 
-Desde la raíz ejecuta `cargo run --release --locked`. La ventana permite elegir el espacio personal o la institución local. El escritorio usa Rust, Rune, wgpu, Rodio, Hive SDK y HiveDB. La [guía de escritorio](apps/hivelearn-desktop/README.md) detalla requisitos, datos y diferencias con el portal.
+Desde la raíz ejecuta `cargo run --release --locked`. La ventana permite elegir el espacio personal o la institución local. El escritorio usa Rust, GPUI y Bevy en Linux, Rune y wgpu en Windows y macOS, Rodio, Hive SDK y HiveDB. La [guía de escritorio](apps/hivelearn-desktop/README.md) detalla requisitos, datos y diferencias con el portal.
 
 ## Portal web anterior
 

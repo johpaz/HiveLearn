@@ -1,6 +1,8 @@
 # HiveLearn de escritorio
 
-La ventana, los agentes, el motor educativo, la base de datos, la escena 3D y el audio se ejecutan en un proceso Rust. El binario incluye los modelos [Polyfork](../../assets/models/CREDITS.md). Usa las bibliotecas gráficas y de sonido del sistema. En Linux se necesitan los paquetes de desarrollo de ALSA y D-Bus para compilar.
+La ventana, los agentes, el motor educativo, la base de datos, la escena 3D y el audio se ejecutan en un proceso Rust. El binario incluye los modelos [Polyfork](../../assets/models/CREDITS.md). Usa las bibliotecas gráficas y de sonido del sistema. En Linux se necesitan los paquetes de desarrollo de ALSA, D-Bus, Wayland, xkbcommon (con su parte X11), XCB, Fontconfig y FreeType para compilar.
+
+En Linux la ventana usa GPUI y la escena, Bevy (`crates/hivelearn-gpui` y `crates/hivelearn-scene`). Con `--rune` se abre la interfaz anterior. Windows y macOS siguen usando Rune, porque la ventana nueva no se ha comprobado allí.
 
 ## Ejecutar desde la raíz
 
@@ -47,11 +49,14 @@ silencia el sonido.
 cargo test --workspace --locked
 cargo run --release --locked -- --play-check --wrong-level 1
 cargo run --release --locked -- --shot escena.png --overview
+cargo run --release --locked -- --scene welcome
 cargo run --release --locked -- --snap portada.png --scene welcome
 ```
+
+`--scene <nombre>` abre una pantalla de ejemplo, sin datos ni red. `--snap` y `--shot` guardan una imagen sin abrir ventana, pero dibujan la interfaz de Rune y la escena anterior, no las nuevas. La escena de Bevy se captura con `cargo run --release -p hivelearn-scene --example shot -- salida.png`.
 
 El recorrido usa respuestas simuladas. Añadir `--live` consume tokens del proveedor configurado. Las pruebas del SDK usan servidores locales. Para liberar artefactos de desarrollo conservando el ejecutable optimizado, usa `cargo clean --profile dev`.
 
 ## Diferencias con la plataforma web
 
-Las cuentas y programas del portal anterior siguen separados. Quedan pendientes la migración de esas bases, los currículos completos, la activación y recuperación de cuentas, la evaluación externa de evidencias y la edición docente del plan. La revisión actual registra el resultado del docente en el informe. El renderer anima la escena y los modelos completos sin reproducir las animaciones de esqueleto de Godot.
+Las cuentas y programas del portal anterior siguen separados. Quedan pendientes la migración de esas bases, los currículos completos, la activación y recuperación de cuentas, la evaluación externa de evidencias y la edición docente del plan. La revisión actual registra el resultado del docente en el informe. En Linux las abejas usan las animaciones de esqueleto de sus modelos; con Rune se mueven como piezas rígidas.

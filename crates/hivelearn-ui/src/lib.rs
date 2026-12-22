@@ -3,7 +3,7 @@ use hivelearn_core::program;
 use hivelearn_game::game;
 use hivelearn_render::render;
 pub mod app;
-mod audio;
+pub mod audio;
 pub mod input;
 pub mod local;
 pub mod stage;
