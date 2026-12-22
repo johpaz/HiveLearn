@@ -8,7 +8,7 @@ license.workspace = true
 hivelearn-render.workspace = true
 bytemuck.workspace = true
 pollster.workspace = true
-# Bevy 0.19 y gpui-ce 0.3 usan wgpu 29; el resto del espacio de trabajo sigue en wgpu 30 mientras exista Rune.
+# La misma versión que usan Bevy 0.19 y gpui-ce 0.3: comparten el dispositivo.
 wgpu = { version = "~29.0.3", default-features = false }
 bevy = { version = "=0.19.1", default-features = false, features = [
     "std",
@@ -28,4 +28,3 @@ bevy = { version = "=0.19.1", default-features = false, features = [
 [dev-dependencies]
 hivelearn-core.workspace = true
 hivelearn-game.workspace = true
-image.workspace = true

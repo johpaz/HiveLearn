@@ -1,5 +1,5 @@
 //! El motor: abre la sesión, entrega un nivel a la vez, corrige las respuestas, decide en la compuerta y hace
-//! que los agentes creen o adapten el nivel siguiente. Port de `program/engine.ts`, para un solo alumno local.
+//! que los agentes creen o adapten el nivel siguiente. Para un solo alumno local.
 //!
 //! Qué decide el código y qué el modelo:
 //!  - la CLAVE de respuesta manda, nunca el modelo;
@@ -799,8 +799,8 @@ mod tests {
     }
 
     #[test]
-    fn the_bar_is_two_thirds_rounded_up_like_in_the_portal() {
-        // 2 de 3 (0,667) no llega a 0,67: refuerza. Es la misma regla del portal.
+    fn the_bar_is_two_thirds_rounded_up() {
+        // 2 de 3 (0,667) no llega a 0,67: refuerza.
         let (_tmp, _, engine, id) = opened("ratio");
         engine.answer(&id, "a1", 1, "").unwrap();
         engine.answer(&id, "a2", 1, "").unwrap();

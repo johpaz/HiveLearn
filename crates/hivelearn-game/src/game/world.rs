@@ -1,7 +1,6 @@
 //! El mundo 3D del juego: una estación de islas hexagonales en el espacio. Lleva la animación (celdas, abeja,
 //! cámara, partículas) y arma cada fotograma la lista de dibujos. Las posiciones y estados vienen de
-//! `layout` y el progreso lo decide siempre el servidor. Port de `game/HiveWorld.ts` de la UI web, con los
-//! modelos de Polyfork en lugar de las piezas procedurales.
+//! `layout` y el progreso lo decide siempre el motor. Usa los modelos de Polyfork.
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
@@ -17,7 +16,7 @@ use crate::render::xform::{align_y, chain, rot_x, rot_y, rot_z, scale, translate
 const HOVER: f32 = 1.25;
 const MAX_CELLS: usize = 160;
 const TILE_RADIUS: f32 = 0.94;
-/// Elevación fija de la cámara (rad) y distancia base, como la vista de la UI web.
+/// Elevación fija de la cámara (rad) y distancia base.
 const CAM_ELEVATION: f32 = 0.84;
 const CAM_DISTANCE: f32 = 15.5;
 
@@ -2011,17 +2010,5 @@ mod tests {
             w.step(1.0 / 60.0);
         }
         assert_eq!(clip(&w), Clip::Idle);
-    }
-
-    #[test]
-    fn flattening_the_actors_gives_the_static_renderer_the_same_bees() {
-        let models = Models::load();
-        let w = GameWorld::default();
-        let frame = w.frame(&models);
-        let (draws, actors) = (frame.draws.len(), frame.actors.len());
-        assert!(actors > 0);
-        let flat = frame.flatten(&models);
-        assert!(flat.actors.is_empty());
-        assert!(flat.draws.len() >= draws + actors);
     }
 }

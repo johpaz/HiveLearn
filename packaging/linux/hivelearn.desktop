@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=HiveLearn
+Comment=Aprendizaje personalizado con agentes de IA
+Exec=hivelearn-desktop
+Icon=hivelearn
+Terminal=false
+Categories=Education;
+Keywords=Hive;Aprender;Estudio;Cursos;IA;
+StartupWMClass=hivelearn

@@ -1,16 +1,23 @@
-//! Avanza el juego un paso por fotograma y dibuja la escena de Bevy en una textura del mismo dispositivo que GPUI.
+//! Avanza el juego un paso por fotograma y dibuja la escena.
 
 use crate::app::{Screen, State};
-use gpui::{prelude::*, *};
-use gpui_wgpu::WgpuContextHandle;
+use crate::picture::Picture;
+use gpui::{AnyElement, Window};
 use hivelearn_render::render::models::Models;
-use hivelearn_scene::{Gpu, Scene};
-use hivelearn_ui::{audio::Audio, stage::target_size};
+use hivelearn_ui::audio::Audio;
 use std::{sync::Arc, time::Instant};
+
+/// Tamaño en píxeles de la escena para una ventana de `w`×`h` puntos.
+fn target_size((w, h): (f32, f32), scale: f32, high: bool) -> (u32, u32) {
+    // En calidad alta se limita a 1,75 píxeles por punto; en baja, a uno.
+    let dpr = if high { scale.clamp(1., 1.75) } else { 1. };
+    let fit = |v: f32| ((v * dpr).round() as u32).max(1);
+    (fit(w), fit(h))
+}
 
 pub struct Stage {
     models: Arc<Models>,
-    scene: Option<Scene>,
+    picture: Option<Picture>,
     /// Motivo por el que no hay escena; la interfaz sigue funcionando sin ella.
     pub error: Option<String>,
     audio: Option<Audio>,
@@ -23,7 +30,7 @@ impl Stage {
     pub fn new(with_audio: bool) -> Stage {
         Stage {
             models: Arc::new(Models::load()),
-            scene: None,
+            picture: None,
             error: None,
             audio: with_audio.then(Audio::new).flatten(),
             last: Instant::now(),
@@ -31,18 +38,7 @@ impl Stage {
         }
     }
 
-    fn open(&self, window: &Window, size: (u32, u32)) -> Result<Scene, String> {
-        let gpui = WgpuContextHandle::from_window(window)
-            .ok_or("La ventana no comparte su dispositivo gráfico.")?;
-        let gpu = Gpu::shared(
-            gpui.device().clone(),
-            gpui.queue().clone(),
-            &gpui.adapter_info(),
-        )?;
-        Scene::new(gpu, self.models.clone(), size)
-    }
-
-    pub fn advance(&mut self, s: &mut State, window: &Window) -> Option<Surface> {
+    pub fn advance(&mut self, s: &mut State, window: &mut Window) -> Option<AnyElement> {
         let view = window.viewport_size();
         let (w, h) = (f32::from(view.width), f32::from(view.height));
         let dt = self.last.elapsed().as_secs_f32();
@@ -61,37 +57,44 @@ impl Stage {
         }
         s.game.sounds.clear();
 
-        let target = target_size([0., 0., w, h], window.scale_factor(), s.game.high_quality);
+        let target = target_size((w, h), window.scale_factor(), s.game.high_quality);
         // Preparar la escena bloquea un momento: antes se enseña la interfaz, para no dejar la ventana en negro.
-        if self.scene.is_none() && self.waited < 3 {
+        if self.picture.is_none() && self.waited < 3 {
             self.waited += 1;
             return None;
         }
-        if self.scene.is_none() && self.error.is_none() {
-            match self.open(window, target) {
-                Ok(scene) => self.scene = Some(scene),
+        if self.picture.is_none() && self.error.is_none() {
+            match Picture::new(window, self.models.clone(), target) {
+                Ok(picture) => self.picture = Some(picture),
                 Err(e) => {
                     eprintln!("Escena 3D: {e}");
                     self.error = Some(e);
                 }
             }
         }
-        let scene = self.scene.as_mut()?;
-        scene.resize(target);
-        scene.render(
+        let picture = self.picture.as_mut()?;
+        let width = picture.resize(target);
+        picture.scene.render(
             &s.game.frame(&self.models),
             &s.game.camera,
             s.game.t,
-            target.0 as f32 / w,
+            width as f32 / w,
             s.game.high_quality,
         );
-        Some(
-            surface(SurfaceSource::Texture {
-                texture: scene.texture().clone(),
-                size: size(DevicePixels(target.0 as i32), DevicePixels(target.1 as i32)),
-            })
-            .size_full()
-            .object_fit(ObjectFit::Fill),
-        )
+        picture.show(window)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_texture_follows_the_window_and_the_quality_cap() {
+        let size = |scale, high| target_size((800., 500.), scale, high);
+        assert_eq!(size(1., true), (800, 500));
+        assert_eq!(size(2., true), (1400, 875), "tope de 1,75 px por punto");
+        assert_eq!(size(2., false), (800, 500), "en calidad baja, uno");
+        assert_eq!(target_size((0., 0.), 1., true), (1, 1), "nunca cero");
     }
 }

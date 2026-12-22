@@ -1,7 +1,33 @@
 //! Teclado del juego. Las teclas de movimiento se mantienen: se anotan al pulsar y se sueltan al levantar.
 
 use crate::app::{Screen, State};
-use rune::{Key, KeyEvent};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Key {
+    Up,
+    Down,
+    Left,
+    Right,
+    Enter,
+    Escape,
+    /// Lo que escribe la tecla.
+    Text(String),
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Mods {
+    pub shift: bool,
+    pub ctrl: bool,
+    pub alt: bool,
+    /// Tecla de Windows o Comando.
+    pub logo: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KeyEvent {
+    pub key: Key,
+    pub mods: Mods,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Move {
@@ -40,7 +66,7 @@ fn hold(s: &mut State, m: Move, down: bool) {
 
 /// Tecla pulsada (o repetida) que ningún campo de texto tomó. Devuelve si el juego la usó.
 pub fn key_down(s: &mut State, ev: &KeyEvent) -> bool {
-    if s.screen != Screen::Game || ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+    if s.screen != Screen::Game || ev.mods.logo || ev.mods.ctrl || ev.mods.alt {
         return false;
     }
     if let Some(m) = movement(&ev.key) {
@@ -96,7 +122,6 @@ mod tests {
     use super::*;
     use crate::app::Event;
     use crate::program::fixtures::program;
-    use rune::Mods;
 
     fn key(k: Key) -> KeyEvent {
         KeyEvent {
@@ -161,7 +186,6 @@ mod tests {
                 key: Key::Text("w".into()),
                 mods: Mods {
                     ctrl: true,
-                    cmd: true,
                     ..Default::default()
                 }
             }

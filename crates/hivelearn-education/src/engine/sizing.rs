@@ -1,5 +1,5 @@
 //! Dimensionado del programa a partir de lo declarado. Determinista y sin modelo: el Arquitecto puede variar
-//! ±1 nodo por nivel, nunca salirse de estos límites. Port de `program/sizing.ts` (alumno adulto).
+//! ±1 nodo por nivel, nunca salirse de estos límites. Para personas adultas.
 
 use super::def::{Intent, Sizing, MAX_NODES_PER_LEVEL, MAX_NODES_TOTAL, MIN_NODES_PER_LEVEL};
 

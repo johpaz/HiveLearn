@@ -1,5 +1,5 @@
 //! Movimiento de la abeja sobre el mundo. Puro: qué se puede pisar, cómo se mueve, qué celda tiene cerca y por
-//! dónde va si se le manda a una celda lejana. Port de `game/controller.ts` de la UI web.
+//! dónde va si se le manda a una celda lejana.
 
 use super::layout::{Cell, World};
 

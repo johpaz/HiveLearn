@@ -12,6 +12,4 @@ hivelearn-storage.workspace = true
 hivelearn-core.workspace = true
 hivelearn-agents.workspace = true
 hivelearn-game.workspace = true
-hivelearn-render.workspace = true
-rune.workspace = true
 rodio.workspace = true

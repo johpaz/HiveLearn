@@ -1,5 +1,5 @@
 //! El programa formativo tal como lo ve la interfaz: el plan y el progreso, sin la clave de las preguntas. El
-//! motor (`engine`) decide el estado; aquí solo se lee. Misma forma que `ProgramState` de la UI web.
+//! motor (`engine`) decide el estado; aquí solo se lee.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -195,7 +195,7 @@ pub mod fixtures {
         }
     }
 
-    /// El programa de las pruebas de la UI web: tres niveles; con `closed_first` el primero ya se superó.
+    /// El programa de las pruebas: tres niveles; con `closed_first` el primero ya se superó.
     pub fn program(closed_first: bool) -> Program {
         let level =
             |index, kind, title: &str, status, planned, nodes: Vec<Node>, checkpoint| Level {
@@ -272,7 +272,7 @@ pub mod fixtures {
     }
 
     #[test]
-    fn the_portal_json_parses() {
+    fn the_program_json_parses() {
         let json = r#"{"id":"p","status":"active","objective":"O","intent":{"topic":"SQL","goal":"g","minutes":30},"currentLevel":0,
           "levels":[{"index":0,"kind":"learning","title":"Base","goal":"g","status":"active","plannedNodes":2,
             "nodes":[{"id":"n1","title":"T","objective":"o","evidence":"e","question":{"prompt":"¿?","options":["a","b"]}}],

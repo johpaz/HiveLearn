@@ -1,7 +1,7 @@
 //! Guardas deterministas de la adaptación del plan. El modelo propone contenido; estas funciones deciden si se
 //! aplica. Nada que dependa del modelo puede saltárselas: lo ya cursado es inmutable, hay topes de niveles,
-//! nodos y revisiones, los ids son únicos y los nodos están bien formados. Port de `program/guards.ts`
-//! (las dos operaciones que usa el juego: materializar un nivel e insertar un refuerzo).
+//! nodos y revisiones, los ids son únicos y los nodos están bien formados.
+//! Son dos operaciones: materializar un nivel e insertar un refuerzo.
 
 use super::def::{Level, Node, Program, Revision, MAX_LEVELS, MAX_NODES_TOTAL, MAX_REVISIONS};
 use super::sizing::allowed_nodes;

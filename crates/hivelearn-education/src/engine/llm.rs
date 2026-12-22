@@ -1,6 +1,5 @@
 //! Los agentes del programa: el Arquitecto crea el plan por niveles, el Adaptador crea el nivel siguiente (o un
-//! refuerzo) con la evidencia del alumno y el Tutor explica cada nodo. Port de `agent/program-architect.ts` y
-//! sus prompts.
+//! refuerzo) con la evidencia del alumno y el Tutor explica cada nodo.
 //!
 //! El modelo se ve a través de `Llm`: una sola llamada que devuelve JSON con un esquema dado. La implementación
 //! real usa el SDK de Rust (`sdk.rs`); las pruebas usan una de mentira. Todo lo que el modelo entrega se valida

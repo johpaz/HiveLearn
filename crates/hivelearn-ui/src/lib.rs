@@ -1,10 +1,8 @@
 use hivelearn_agents::{config, hive_import};
 use hivelearn_core::program;
 use hivelearn_game::game;
-use hivelearn_render::render;
 pub mod app;
 pub mod audio;
+pub mod field;
 pub mod input;
 pub mod local;
-pub mod stage;
-pub mod ui;

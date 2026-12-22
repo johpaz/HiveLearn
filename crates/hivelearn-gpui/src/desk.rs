@@ -7,7 +7,6 @@ use crate::stage::Stage;
 use crate::{hud, input, screens};
 use gpui::{prelude::*, *};
 use gpui_components::{Root, Theme, ThemeMode};
-use gpui_wgpu::WgpuDeviceRequirements;
 use std::time::Instant;
 
 /// Lo que la app hace en cada fotograma: aplicar los resultados que llegaron y lanzar los trabajos pendientes.
@@ -97,7 +96,7 @@ impl Desk {
         }
     }
 
-    fn scene_layer(&self, picture: Option<Surface>, cx: &mut Context<Self>) -> Div {
+    fn scene_layer(&self, picture: Option<AnyElement>, cx: &mut Context<Self>) -> Div {
         div()
             .absolute()
             .inset_0()
@@ -193,11 +192,14 @@ pub fn run(state: State, tick: Tick, audio: bool) {
     gpui_platform::application().run(move |cx: &mut App| {
         gpui_components::init(cx);
         theme(cx);
-        let (features, limits) = hivelearn_scene::requirements();
-        cx.set_gpu_requirements(Box::new(WgpuDeviceRequirements {
-            features,
-            limits: Some(limits),
-        }));
+        #[cfg(not(target_os = "windows"))]
+        {
+            let (features, limits) = hivelearn_scene::requirements();
+            cx.set_gpu_requirements(Box::new(gpui_wgpu::WgpuDeviceRequirements {
+                features,
+                limits: Some(limits),
+            }));
+        }
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit()
@@ -220,7 +222,7 @@ pub fn run(state: State, tick: Tick, audio: bool) {
             cx.new(|cx| Root::new(desk, window, cx))
         });
         if let Err(e) = opened {
-            eprintln!("No se pudo abrir la ventana: {e}. Prueba con --rune.");
+            eprintln!("No se pudo abrir la ventana: {e}");
             cx.quit();
         }
         cx.activate(true);

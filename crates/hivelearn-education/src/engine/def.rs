@@ -1,5 +1,5 @@
 //! El programa formativo completo, tal como se guarda: plan por niveles con la clave de cada pregunta, el
-//! progreso y las revisiones. Port de `packages/core/src/institutional/program/program-def.ts`.
+//! progreso y las revisiones.
 //!
 //! La interfaz nunca ve este documento: recibe la vista de `view()`, sin las claves.
 
@@ -148,7 +148,7 @@ pub struct Intent {
 }
 
 impl Intent {
-    /// Valida lo declarado, como `intentSchema` del portal.
+    /// Valida lo declarado.
     pub fn parse(input: &view::IntentInput) -> Result<Intent, String> {
         let (topic, goal) = (input.topic.trim(), input.goal.trim());
         if chars(topic) == 0 || chars(topic) > 120 {
@@ -390,7 +390,7 @@ pub mod fixtures {
     }
 
     #[test]
-    fn the_intent_is_validated_like_in_the_portal() {
+    fn the_intent_is_validated() {
         let ok = view::IntentInput {
             topic: " SQL ".into(),
             goal: "reportes".into(),
