@@ -1,0 +1,31 @@
+[package]
+name = "hivelearn-scene"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hivelearn-render.workspace = true
+bytemuck.workspace = true
+pollster.workspace = true
+# Bevy 0.19 y gpui-ce 0.3 usan wgpu 29; el resto del espacio de trabajo sigue en wgpu 30 mientras exista Rune.
+wgpu = { version = "~29.0.3", default-features = false }
+bevy = { version = "=0.19.1", default-features = false, features = [
+    "std",
+    "async_executor",
+    "bevy_log",
+    "bevy_pbr",
+    "bevy_gltf",
+    "gltf_animation",
+    "bevy_animation",
+    "bevy_post_process",
+    "tonemapping_luts",
+    "zstd_rust",
+    "reflect_auto_register",
+    "png",
+] }
+
+[dev-dependencies]
+hivelearn-core.workspace = true
+hivelearn-game.workspace = true
+image.workspace = true

@@ -54,7 +54,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default()))
             .map_err(|e| format!("sin dispositivo: {e}"))?;
     let mut gpu = SceneGpu::new(&device, None, models.meshes.clone());
-    let frame = game.frame(&models);
+    let frame = game.frame(&models).flatten(&models);
     let mut encoder = device.create_command_encoder(&Default::default());
     gpu.render(
         &device,

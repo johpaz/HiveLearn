@@ -3,6 +3,8 @@
 
 use super::camera::{Mat4, Vec3};
 use super::mesh::Mesh;
+use super::models::{ModelId, Models};
+use super::xform::{chain, translate};
 
 fn milli(v: f32) -> u32 {
     (v * 1000.0).round() as u32
@@ -172,9 +174,40 @@ pub struct Draw {
     pub p1: [f32; 4],
 }
 
+/// Animación de un personaje; coincide con los clips que traen los GLB de las abejas.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Clip {
+    #[default]
+    Idle,
+    Fly,
+    FlyFast,
+}
+
+impl Clip {
+    /// Posición del clip dentro del GLB.
+    pub fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Un personaje con esqueleto. `xf` lo coloca apoyado en su origen, como a los demás modelos.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Actor {
+    pub model: ModelId,
+    pub xf: Mat4,
+    pub tint: [f32; 3],
+    /// Color lineal e intensidad.
+    pub emissive: ([f32; 3], f32),
+    pub clip: Clip,
+}
+
 #[derive(Clone, Debug)]
 pub struct SceneFrame {
     pub draws: Vec<Draw>,
+    /// Personajes animados. Un renderer sin esqueletos los dibuja con `flatten`.
+    pub actors: Vec<Actor>,
+    /// Sin movimiento: los personajes se quedan en la primera pose de su clip.
+    pub still: bool,
     /// Luz puntual principal: posición, color lineal e intensidad.
     pub key_light: (Vec3, [f32; 3], f32),
     /// Segunda luz puntual opcional: posición, color lineal e intensidad.
@@ -190,12 +223,52 @@ impl Default for SceneFrame {
     fn default() -> Self {
         SceneFrame {
             draws: Vec::new(),
+            actors: Vec::new(),
+            still: false,
             key_light: ([0.0, 6.0, 0.0], [1.0, 0.8, 0.5], 0.0),
             fill_light: None,
             ambient: [1.5, 1.6, 1.9],
             sun: 3.0,
             fog: (60.0, 170.0),
         }
+    }
+}
+
+impl SceneFrame {
+    /// Convierte los personajes en mallas quietas, para el renderer que no anima esqueletos.
+    pub fn flatten(mut self, models: &Models) -> SceneFrame {
+        for a in std::mem::take(&mut self.actors) {
+            if let Some(m) = models.get(a.model) {
+                m.draw(&mut self.draws, a.xf, a.emissive, a.tint);
+            }
+        }
+        self
+    }
+}
+
+impl super::models::Model {
+    /// Añade el modelo a la lista de dibujos: su parte opaca y, si tiene, la translúcida.
+    pub fn draw(&self, out: &mut Vec<Draw>, xf: Mat4, emissive: ([f32; 3], f32), tint: [f32; 3]) {
+        let color = |a: f32| [tint[0], tint[1], tint[2], a];
+        if let Some(shape) = self.opaque {
+            out.push(
+                Draw::new(shape, Material::Solid, xf, color(1.0))
+                    .emissive(emissive.0, emissive.1)
+                    .surface(0.1, 0.75),
+            );
+        }
+        if let Some((shape, opacity)) = self.alpha {
+            out.push(
+                Draw::new(shape, Material::SolidAlpha, xf, color(opacity))
+                    .emissive([0.6, 0.8, 1.0], 0.25)
+                    .surface(0.0, 0.4),
+            );
+        }
+    }
+
+    /// Transformación del GLB original para que quede donde estaría el modelo ya centrado.
+    pub fn place(&self, xf: Mat4) -> Mat4 {
+        chain(&[xf, translate(self.shift)])
     }
 }
 
