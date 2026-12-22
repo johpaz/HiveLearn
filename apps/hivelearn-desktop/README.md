@@ -65,6 +65,10 @@ cargo run --release --locked -- --scene welcome
 
 El recorrido usa respuestas simuladas. Añadir `--live` consume tokens del proveedor configurado. Las pruebas del SDK usan servidores locales. Para liberar artefactos de desarrollo conservando el ejecutable optimizado, usa `cargo clean --profile dev`.
 
-## Diferencias con la plataforma web
+## Límites actuales
 
-Las cuentas y programas del portal anterior siguen separados. Quedan pendientes la migración de esas bases, los currículos completos, la activación y recuperación de cuentas, la evaluación externa de evidencias y la edición docente del plan. La revisión actual registra el resultado del docente en el informe. Las abejas usan las animaciones de esqueleto de sus modelos.
+- Está pensada para personas adultas: no hay reglas por edad.
+- No hay recuperación de contraseñas ni borrado de cuentas.
+- El docente solo marca los informes como aprobados o para reforzar.
+- La respuesta abierta se guarda, pero nadie la evalúa.
+- Los datos del portal web retirado no se importan.

@@ -21,7 +21,7 @@ pub struct Camera {
     pub fov: f32,
 }
 
-/// Pose inicial de la UI web: cámara en (0, 15.5, 24.5) mirando a (0, 2.2, 0), con 42° de campo de visión.
+/// Pose inicial: cámara en (0, 15.5, 24.5) mirando a (0, 2.2, 0), con 42° de campo de visión.
 impl Default for Camera {
     fn default() -> Self {
         let (dy, dz) = (15.5f32 - 2.2, 24.5f32);

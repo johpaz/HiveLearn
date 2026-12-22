@@ -221,7 +221,7 @@ impl Default for State {
     }
 }
 
-/// Cierra con punto una frase que viene del servidor y puede no traerlo.
+/// Cierra con punto una frase que viene del motor y puede no traerlo.
 fn sentence(text: &str) -> String {
     let t = text.trim();
     if t.ends_with(['.', '!', '?', '…']) {
@@ -501,7 +501,7 @@ impl State {
 
     // ── juego ──────────────────────────────────────────────────────────────────────────────────
 
-    /// Aplica el estado que mandó el servidor y anuncia lo que el plan cambió.
+    /// Aplica el estado que mandó el motor y anuncia lo que el plan cambió.
     fn set_program(&mut self, program: Program) {
         let world = build_world(&program);
         let diff = layout::diff_worlds(self.game.world(), &world);

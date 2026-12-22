@@ -1,13 +1,13 @@
 //! Mundo del juego a partir del estado del programa. Todo aquí es puro: cada nivel es una isla de celdas
 //! hexagonales (una por nodo más una compuerta, que es el checkpoint) y las islas se encadenan con puentes.
-//! El servidor decide el estado; este módulo lo traduce a coordenadas y estados visuales, y calcula qué
-//! cambió entre dos estados para animar la adaptación del plan. Port de `game/layout.ts` de la UI web.
+//! El motor decide el estado; este módulo lo traduce a coordenadas y estados visuales, y calcula qué
+//! cambió entre dos estados para animar la adaptación del plan.
 
 use crate::program::{Decision, LevelKind, LevelStatus, Program};
 use std::collections::HashMap;
 
 pub const CELL_SIZE: f32 = 1.0;
-/// Separación entre centros de isla: deja sitio al suelo con su escenografía (la UI web usa 10, sin escenografía).
+/// Separación entre centros de isla: deja sitio al suelo con su escenografía.
 pub const ISLAND_GAP: f32 = 23.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -350,7 +350,7 @@ pub fn adaptation_notice(diff: &WorldDiff, next: &World) -> Option<String> {
     }
 }
 
-/// Puntos para la miel (solo visual): el servidor sigue siendo quien acredita.
+/// Puntos para la miel (solo visual): el motor es quien acredita.
 pub fn honey_of(state: &Program) -> u32 {
     let nodes: u32 = state
         .progress
